@@ -67,39 +67,39 @@ Le [pipeline exécuté sur `main`](https://github.com/medjmalami/TP-3-devops/act
 
 GitHub Actions n'organise pas les jobs en *stages* comme GitLab CI. L'ordre est obtenu avec `needs: pylint` : les jobs de test et de couverture démarrent après le succès du contrôle Pylint. Ils peuvent ensuite s'exécuter en parallèle.
 
-## Captures d'écran à ajouter
+## Captures d'écran
 
-Les résultats GitHub ont été vérifiés via les pages et les logs de la Pull Request et du run. Les tentatives de capture d'écran depuis cet environnement ont produit une page incomplète ou un écran noir; aucune de ces images n'est ajoutée au rapport. Ajouter les captures ci-dessous avant de le remettre. Les liens ouvrent directement les pages à montrer.
+Les cinq captures fournies sont insérées ci-dessous. Elles documentent les résultats locaux, le pipeline de la branche de fonctionnalité et la Pull Request fusionnée. Le pipeline exécuté après la fusion sur `main` a également été vérifié sur GitHub : les trois jobs sont réussis et le run est disponible [ici](https://github.com/medjmalami/TP-3-devops/actions/runs/45985388735).
 
 ### Capture 1 — Exécution locale des tests
 
-Faire une capture du terminal après `uv run pytest -v`, où apparaissent les 7 tests réussis.
+La capture du terminal montre les 7 tests réussis après `uv run pytest -v`.
 
-> **Emplacement :** _Insérer ici la capture du terminal — par exemple `captures/01-tests-locaux.png`._
+![Terminal montrant les 7 tests réussis](<2026-12-02-221753_hyprshot.png>)
 
 ### Capture 2 — Couverture locale
 
-Faire une capture du terminal après la commande `pytest --cov` montrant `main.py`, `51` instructions et `100%`. Le rapport HTML peut aussi être ouvert avec `uv run coverage html` puis consulté dans `htmlcov/index.html`.
+La capture du terminal montre `main.py`, `51` instructions et `100 %` après `uv run pytest -v --cov=main --cov-report=term-missing`. Le rapport HTML peut aussi être consulté dans `htmlcov/index.html` après `uv run coverage html`.
 
-> **Emplacement :** _Insérer ici la capture de la couverture — par exemple `captures/02-couverture-locale.png`._
+![Terminal montrant les 7 tests réussis et la couverture à 100 %](<2026-12-02-221820_hyprshot.png>)
 
 ### Capture 3 — Score Pylint
 
-Faire une capture du terminal après `uv run pylint main.py test_main.py`, avec le score `10.00/10` visible.
+La capture du terminal montre le score `10.00/10` après `uv run pylint main.py test_main.py`.
 
-> **Emplacement :** _Insérer ici la capture de Pylint — par exemple `captures/03-pylint.png`._
+![Terminal montrant la couverture à 100 % et le score Pylint de 10 sur 10](<2026-12-02-221842_hyprshot.png>)
 
-### Capture 4 — Résultat des jobs GitHub Actions
+### Capture 4 — Pipeline GitHub Actions sur la branche de fonctionnalité
 
-Ouvrir le [run sur `main`](https://github.com/medjmalami/TP-3-devops/actions/runs/45985388735) et capturer le résumé montrant les trois jobs réussis. La page permet aussi de consulter les logs et de télécharger les artefacts.
+Cette capture montre les trois jobs réussis et le résumé de couverture à 100 % sur la branche de fonctionnalité.
 
-> **Emplacement :** _Insérer ici la capture du pipeline — par exemple `captures/04-github-actions.png`._
+![Run GitHub Actions réussi avec Pylint, tests et couverture](<Screenshot 2026-12-02 at 22-22-54 Complete GitHub CI quality and coverage pipeline · medjmalami_TP-3-devops@03bf911.png>)
 
 ### Capture 5 — Pull Request fusionnée
 
-Ouvrir la [Pull Request #1](https://github.com/medjmalami/TP-3-devops/pull/1) et capturer son état fusionné ainsi que les vérifications réussies.
+La capture montre la Pull Request #1 fusionnée dans `main` et les jobs réussis pour les exécutions déclenchées par le push et par la Pull Request.
 
-> **Emplacement :** _Insérer ici la capture de la Pull Request — par exemple `captures/05-pull-request.png`._
+![Pull Request #1 fusionnée et vérifications réussies](<Screenshot 2026-12-02 at 22-21-57 Feature_soustraction with unit tests by medjmalami · Pull Request #1 · medjmalami_TP-3-devops.png>)
 
 ## Validation des acquis
 
