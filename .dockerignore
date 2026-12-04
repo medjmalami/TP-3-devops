@@ -1,0 +1,7 @@
+**
+!Dockerfile
+!README.md
+!main.py
+!pyproject.toml
+!test_main.py
+!uv.lock

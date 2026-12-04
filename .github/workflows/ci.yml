@@ -130,3 +130,25 @@ jobs:
           name: coverage-report
           path: coverage-results
           if-no-files-found: warn
+
+  docker-smoke:
+    name: Docker smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run tests in Docker
+        run: |
+          docker build --target test -t tp4:test .
+          docker run --rm tp4:test
+
+      - name: Build application image
+        run: docker build -t tp4:ci .
+
+      - name: Verify the running image
+        run: |
+          docker run -d --rm --name tp4-ci -p 127.0.0.1:8080:8000 tp4:ci
+          trap 'docker stop tp4-ci' EXIT
+          response=$(curl -fsS --max-time 5 --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/)
+          test "$response" = '{"message":"it works !"}'

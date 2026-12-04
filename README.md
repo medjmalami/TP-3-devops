@@ -83,7 +83,7 @@ Run the complete local regression suite, including the subtraction unit test:
 uv run pytest -v
 ```
 
-The current suite contains **7 passing tests** and covers the success and error branches of every endpoint. Generate the coverage reports with:
+The suite contains **8 tests** and covers the success and error branches of every endpoint. Generate the coverage reports with:
 
 ```bash
 uv run pytest -v --cov=main --cov-report=term-missing \
@@ -115,11 +115,68 @@ curl http://127.0.0.1:8000/
 - Swagger UI: <http://127.0.0.1:8000/docs>
 - ReDoc: <http://127.0.0.1:8000/redoc>
 
+## TP4 Exercise 2 · Docker
+
+The Dockerfile follows FastAPI’s single-file layout with `main.py` and installs dependencies from `uv.lock`. The runtime and test stages both use `python:3.12-slim`. [FastAPI Docker guide](https://fastapi.tiangolo.com/deployment/docker/#build-a-docker-image-with-a-single-file-fastapi)
+
+```bash
+docker build -t tp4:local .
+docker run -d --rm --name tp4-api -p 127.0.0.1:8080:8000 -e TP4_API_KEY=tp4-demo-key tp4:local
+curl -fsS http://127.0.0.1:8080/
+curl -i http://127.0.0.1:8080/secure
+curl -fsS -H "api-key: tp4-demo-key" http://127.0.0.1:8080/secure
+docker stop tp4-api
+```
+
+The root endpoint returns `{"message":"it works !"}`. The secure endpoint returns HTTP 401 when the key is missing or incorrect and HTTP 200 with the configured key. The key above is for local testing.
+
+### Run two instances
+
+```bash
+docker run -d --rm --name tp4-first -p 127.0.0.1:8001:8000 tp4:local
+docker run -d --rm --name tp4-second -p 127.0.0.1:8002:8000 tp4:local
+curl -fsS http://127.0.0.1:8001/
+curl -fsS http://127.0.0.1:8002/
+docker stop tp4-first tp4-second
+```
+
+Both containers can listen on port 8000 because each has its own network namespace. Docker needs a different host port for each instance when both bind to the same host IP. Choose a free host port if one is already in use.
+
+### Run tests and scan the image
+
+```bash
+docker build --target test -t tp4:test .
+docker run --rm tp4:test
+trivy image tp4:local
+```
+
+Trivy reports known vulnerabilities in the base OS and packaged dependencies so they can be reviewed before deployment. The Docker smoke test in GitHub Actions also runs the containerized tests and checks the runtime image’s HTTP response.
+
+### Publish and cross-test
+
+Replace `DOCKERHUB_USER` with your Docker Hub username and `COLLEAGUE` with your colleague’s username. On Windows, use Docker Desktop in Linux container mode. The same run command works in PowerShell, where you can use `curl.exe` or open the URL in a browser.
+
+```bash
+docker login
+docker tag tp4:local DOCKERHUB_USER/tp4:latest
+docker push DOCKERHUB_USER/tp4:latest
+docker pull DOCKERHUB_USER/tp4:latest
+docker run -d --rm --name tp4-published -p 127.0.0.1:8080:8000 DOCKERHUB_USER/tp4:latest
+curl -fsS http://127.0.0.1:8080/
+docker stop tp4-published
+docker pull COLLEAGUE/tp4:latest
+docker run -d --rm --name tp4-colleague -p 127.0.0.1:8080:8000 COLLEAGUE/tp4:latest
+curl -fsS http://127.0.0.1:8080/
+docker stop tp4-colleague
+```
+
 ## Project Structure
 
 ```
 TP-3-devops/
 ├── .github/workflows/ci.yml  # GitHub Actions quality, test, and coverage jobs
+├── .dockerignore             # Docker build inputs
+├── Dockerfile                # FastAPI runtime and test images
 ├── main.py                   # FastAPI application
 ├── test_main.py              # API and regression tests
 ├── pyproject.toml            # Runtime and development dependencies
@@ -133,6 +190,8 @@ The workflow in `.github/workflows/ci.yml` runs on pushes to `main` and feature 
 1. `pylint` checks `main.py` and `test_main.py` and must score 10/10.
 2. `run-test` runs `pytest -v` and uploads the JUnit XML report as the `junit-test-report` artifact.
 3. `calculate-coverage` runs pytest-cov, writes the percentage to the GitHub Actions job summary, and uploads the XML and HTML reports as the `coverage-report` artifact.
+
+The `docker-smoke` job runs independently and verifies the Python 3.12 test and runtime images.
 
 Open the **Actions** tab in GitHub to inspect job logs, summaries, and downloadable artifacts. A failed quality gate prevents the test and coverage jobs from running.
 
@@ -155,7 +214,7 @@ git commit -m "Describe your change"
 git push -u origin feature/my-change
 ```
 
-Open a pull request from the feature branch to `main`, and merge only after all three GitHub Actions jobs pass. The merge commit starts the same checks again on `main`.
+Open a pull request from the feature branch to `main`, and merge after the GitHub Actions jobs pass. The merge commit starts the same checks again on `main`.
 
 ## Authors
 

@@ -1,14 +1,17 @@
 """Task management API and arithmetic endpoints."""
 
+import os
 import socket
-
+from secrets import compare_digest
 from typing import Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
 
 app = FastAPI(title="Task Management API")
+api_key_header = APIKeyHeader(name="api-key", auto_error=False)
 
 # Allow the frontend (e.g. a Next.js dev server on another origin) to call this
 # API directly from the browser. Tighten allow_origins to your frontend's exact
@@ -55,6 +58,17 @@ items: Dict[int, Item] = {
 def root() -> dict:
     """Return the application health message."""
     return {"message": "it works !"}
+
+
+@app.get("/secure")
+def secure_endpoint(api_key: str | None = Depends(api_key_header)) -> dict:
+    """Return a welcome message to callers with the configured API key."""
+    expected_key = os.getenv("TP4_API_KEY")
+    if not expected_key or not api_key or not compare_digest(
+        api_key.encode(), expected_key.encode()
+    ):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return {"message": "Welcome to the secure endpoint!"}
 
 
 @app.get("/addition")

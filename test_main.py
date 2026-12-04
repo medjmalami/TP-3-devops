@@ -19,6 +19,21 @@ def test_root_and_addition() -> None:
     assert addition_response.json() == {"result a+b=": 12, "developer": "Dev1"}
 
 
+def test_secure_endpoint(monkeypatch) -> None:
+    """Test valid, incorrect, missing, and unconfigured API keys."""
+    monkeypatch.setenv("TP4_API_KEY", "test-key")
+    with TestClient(main.app) as client:
+        authorized = client.get("/secure", headers={"api-key": "test-key"})
+        incorrect = client.get("/secure", headers={"api-key": "incorrect"})
+        missing = client.get("/secure")
+        monkeypatch.delenv("TP4_API_KEY")
+        unconfigured = client.get("/secure", headers={"api-key": "test-key"})
+
+    assert authorized.status_code == 200
+    assert authorized.json() == {"message": "Welcome to the secure endpoint!"}
+    assert incorrect.status_code == missing.status_code == unconfigured.status_code == 401
+
+
 def test_soustraction() -> None:
     """Test subtraction of two integers."""
     with TestClient(main.app) as client:
